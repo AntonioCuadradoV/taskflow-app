@@ -1,24 +1,23 @@
 
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
+  TouchableOpacity,
 } from 'react-native';
 
 import colors from '../constants/colors';
-import { TasksContext } from '../context/TasksContext';
 
-export default function TaskDetailScreen({ route }) {
-  const { taskId } = route.params;
-  const { tasks } = useContext(TasksContext);
-
-  const task = tasks.find((item) => item.id === taskId);
-
+export default function TaskDetailScreen({ task, onBack }) {
   if (!task) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>Tarea no encontrada</Text>
+
+        <TouchableOpacity style={styles.backButton} onPress={onBack}>
+          <Text style={styles.backButtonText}>Volver</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -42,6 +41,13 @@ export default function TaskDetailScreen({ route }) {
           {new Date(task.createdAt).toLocaleDateString('es-AR')}
         </Text>
       </View>
+
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={onBack}
+      >
+        <Text style={styles.backButtonText}>Volver a mis tareas</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -78,5 +84,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
     marginTop: 5,
+  },
+  backButton: {
+    backgroundColor: '#4F46E5',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 24,
+  },
+  backButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

@@ -1,5 +1,5 @@
 
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -10,17 +10,17 @@ import {
 
 import ProfileCard from '../components/ProfileCard';
 import colors from '../constants/colors';
-import { TasksContext } from '../context/TasksContext';
+import EmptyState from '../components/EmptyState';
 
-export default function TaskListScreen({ navigation }) {
-  const { tasks } = useContext(TasksContext);
-
+export default function TaskListScreen({
+  tasks,
+  onSelectTask,
+  onNewTask,
+}) {
   const renderTask = ({ item }) => (
     <TouchableOpacity
       style={styles.taskCard}
-      onPress={() =>
-        navigation.navigate('TaskDetail', { taskId: item.id })
-      }
+      onPress={() => onSelectTask(item)}
     >
       <Text style={styles.taskTitle}>{item.title}</Text>
 
@@ -60,7 +60,7 @@ export default function TaskListScreen({ navigation }) {
 
             <TouchableOpacity
               style={styles.addButton}
-              onPress={() => navigation.navigate('TaskForm')}
+              onPress={onNewTask}
             >
               <Text style={styles.addButtonText}>
                 + Nueva
@@ -69,11 +69,7 @@ export default function TaskListScreen({ navigation }) {
           </View>
         </View>
       }
-      ListEmptyComponent={
-        <Text style={styles.empty}>
-          ¡No tienes tareas pendientes! Empieza por crear una arriba.
-        </Text>
-      }
+      ListEmptyComponent={<EmptyState />}
     />
   );
 }

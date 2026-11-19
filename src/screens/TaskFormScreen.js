@@ -1,5 +1,5 @@
 
-import React, { useState, useContext } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -11,11 +11,8 @@ import {
 } from 'react-native';
 
 import colors from '../constants/colors';
-import { TasksContext } from '../context/TasksContext';
 
-export default function TaskFormScreen({ navigation }) {
-  const { addTask } = useContext(TasksContext);
-
+export default function TaskFormScreen({ onSave, onCancel }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Trabajo');
@@ -40,11 +37,9 @@ export default function TaskFormScreen({ navigation }) {
       completed: false,
     };
 
-    addTask(newTask);
+    onSave(newTask);
 
     Alert.alert('Éxito', 'Tarea agregada correctamente.');
-
-    navigation.navigate('TaskList');
   };
 
   return (
@@ -102,6 +97,13 @@ export default function TaskFormScreen({ navigation }) {
         onPress={handleSave}
       >
         <Text style={styles.saveButtonText}>Guardar tarea</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.cancelButton}
+        onPress={onCancel}
+      >
+        <Text style={styles.cancelButtonText}>Volver a mis tareas</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -174,6 +176,15 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
+    fontWeight: 'bold',
+  },
+  cancelButton: {
+    padding: 16,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  cancelButtonText: {
+    color: '#4F46E5',
     fontWeight: 'bold',
   },
 });
