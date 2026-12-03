@@ -26,7 +26,7 @@ TaskFlow se encuentra disponible para dispositivos Android mediante Expo Applica
 | Distribución | Preview |
 | Compilación | EAS Build |
 
-### [Descargar TaskFlow para Android](https://expo.dev/accounts/antoniocuadrado/projects/taskflow-app/builds/82292976-6c25-4228-98f9-6a1f81bb081a)
+### [Descargar TaskFlow para Android](https://expo.dev/accounts/antoniocuadrado/projects/taskflow-app/builds/6acd6cda-aa37-4c99-b7ef-b1118d2f1659)
 
 Para probar la aplicación:
 
