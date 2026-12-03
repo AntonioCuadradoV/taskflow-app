@@ -1,8 +1,8 @@
-
 import React from 'react';
 import {
   View,
   Text,
+  Image,
   FlatList,
   TouchableOpacity,
   StyleSheet,
@@ -19,6 +19,7 @@ export default function TaskListScreen({ navigation }) {
   const tasks = useSelector((state) => state.tasks.items);
   const filter = useSelector((state) => state.tasks.filter);
   const user = useSelector((state) => state.auth.user);
+  const avatarUri = useSelector((state) => state.auth.avatarUri);
 
   const userName = user?.displayName || user?.email || 'Usuario';
 
@@ -56,11 +57,18 @@ export default function TaskListScreen({ navigation }) {
       <Text style={styles.title}>Mis tareas</Text>
 
       <View style={styles.accountCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {userName.charAt(0).toUpperCase()}
-          </Text>
-        </View>
+        {avatarUri ? (
+          <Image
+            source={{ uri: avatarUri }}
+            style={styles.avatarImage}
+          />
+        ) : (
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {userName.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+        )}
 
         <View style={styles.accountInfo}>
           <Text style={styles.accountName}>
@@ -170,6 +178,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#4F46E5',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    resizeMode: 'cover',
   },
   avatarText: {
     color: '#FFFFFF',

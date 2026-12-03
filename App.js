@@ -9,6 +9,7 @@ import {
 
 import { StatusBar } from 'expo-status-bar';
 import { Provider, useDispatch, useSelector } from 'react-redux';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { onAuthStateChanged } from 'firebase/auth';
 
 import AppNavigator from './src/navigation/AppNavigator';
@@ -17,6 +18,7 @@ import { store } from './src/redux/store';
 import {
   setUser,
   setAuthLoading,
+  setAvatar,
 } from './src/redux/authSlice';
 
 import {
@@ -25,8 +27,8 @@ import {
 } from './src/redux/taskSlice';
 
 import { auth } from './firebaseConfig';
-
 import { subscribeToTasks } from './src/services/taskService';
+import { loadAvatar } from './src/services/avatarService';
 
 function RootApp() {
   const dispatch = useDispatch();
@@ -39,11 +41,13 @@ function RootApp() {
     (state) => state.auth.user
   );
 
-  // Escuchar cambios en la sesión de Firebase.
+  // Detectar cambios en la sesión.
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => {
+        dispatch(clearTasks());
+
         if (firebaseUser) {
           dispatch(
             setUser({
@@ -54,7 +58,7 @@ function RootApp() {
           );
         } else {
           dispatch(setUser(null));
-          dispatch(clearTasks());
+          dispatch(setAvatar(null));
         }
 
         dispatch(setAuthLoading(false));
@@ -64,17 +68,21 @@ function RootApp() {
     return unsubscribe;
   }, [dispatch]);
 
-  // Sincronizar las tareas del usuario con Firestore.
+  // Sincronizar las tareas con Firestore.
   useEffect(() => {
     if (!user?.uid) {
       dispatch(clearTasks());
       return;
     }
 
+    let active = true;
+
     const unsubscribe = subscribeToTasks(
       user.uid,
       (tasks) => {
-        dispatch(setTasks(tasks));
+        if (active && auth.currentUser?.uid === user.uid) {
+          dispatch(setTasks(tasks));
+        }
       },
       (error) => {
         console.error(
@@ -84,7 +92,41 @@ function RootApp() {
       }
     );
 
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [user?.uid, dispatch]);
+
+  // Recuperar la foto de perfil guardada.
+  useEffect(() => {
+    let active = true;
+
+    if (!user?.uid) {
+      dispatch(setAvatar(null));
+      return;
+    }
+
+    const restoreAvatar = async () => {
+      try {
+        const uri = await loadAvatar(user.uid);
+
+        if (active && auth.currentUser?.uid === user.uid) {
+          dispatch(setAvatar(uri));
+        }
+      } catch (error) {
+        console.error(
+          'Error al recuperar el avatar:',
+          error
+        );
+      }
+    };
+
+    restoreAvatar();
+
+    return () => {
+      active = false;
+    };
   }, [user?.uid, dispatch]);
 
   if (isLoading) {
@@ -113,7 +155,9 @@ function RootApp() {
 export default function App() {
   return (
     <Provider store={store}>
-      <RootApp />
+      <SafeAreaProvider>
+        <RootApp />
+      </SafeAreaProvider>
     </Provider>
   );
 }
@@ -125,7 +169,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F8FAFC',
   },
-
   loadingText: {
     marginTop: 12,
     fontSize: 15,
